@@ -8,6 +8,31 @@ Uma VM Debian 12 `e2-micro` sem IP público. A única forma de entrar é por SSH
 
 É um lab, não um serviço de produção, e não há promessa de custo zero.
 
+## Diagrama
+
+```mermaid
+flowchart LR
+    eu(["Eu<br/>gcloud compute ssh --tunnel-through-iap"]):::fora -->|SSH| iap["IAP<br/>35.235.240.0/20"]:::ident
+    subgraph vpc["portfolio-vpc / lab02-iowa-subnet · 10.20.0.0/24 · us-central1"]
+        allow["Firewall: permite tcp/22<br/>só de 35.235.240.0/20 (prioridade 900)"]:::rede
+        deny["Firewall: bloqueia tcp/22<br/>de qualquer outra origem (prioridade 901)"]:::rede
+        vm["lab02-secure-vm · e2-micro · Debian 12<br/>sem IP público, Shielded VM, OS Login"]:::comp
+        sa["Conta de serviço lab02-secure-vm<br/>sem papéis no projeto"]:::ident
+    end
+    iap -->|túnel tcp/22| vm
+    allow -.->|libera| vm
+    deny -.->|barra| vm
+    sa -->|identidade da VM| vm
+    classDef rede fill:#A0C4FB,stroke:#6A8BBF,color:#14315E
+    classDef comp fill:#B3E65F,stroke:#84AC43,color:#2F440B
+    classDef ident fill:#B8ACFB,stroke:#7D6DD4,color:#231266
+    classDef state fill:#FFE86D,stroke:#CBB333,color:#574900
+    classDef mon fill:#FFB575,stroke:#CA7933,color:#542700
+    classDef fora fill:#DDDDD8,stroke:#A8A8A0,color:#434339
+```
+
+Cores: azul é rede, verde é computação e aplicação, roxo é identidade e segredos, amarelo é o state do Terraform, laranja é monitoramento e custo, cinza é o que fica fora do projeto.
+
 ## O que é de quem
 
 | Recurso | Configuração | Quem gerencia |

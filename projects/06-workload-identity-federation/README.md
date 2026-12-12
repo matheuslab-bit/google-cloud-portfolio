@@ -6,6 +6,27 @@
 
 Sem acesso à nuvem, o CI só consegue conferir a sintaxe. O atalho comum é criar uma chave de conta de serviço, colar o JSON num secret do GitHub e esquecer lá por anos. Essa chave é o vazamento clássico. Este lab dá ao GitHub Actions acesso ao Google Cloud sem nenhuma chave guardada: o GitHub prova quem é com um token de vida curta, e o Google troca esse token por credenciais temporárias.
 
+## Diagrama
+
+```mermaid
+flowchart LR
+    gh(["GitHub Actions<br/>pull request neste repositório"]):::fora -->|token OIDC| prov
+    subgraph pool["Pool github-actions"]
+        prov["Provedor OIDC github-oidc<br/>aceita só PRs deste repositório (ID fixo)"]:::ident
+    end
+    prov -->|assume a conta| sa["Conta de serviço github-terraform-plan<br/>sem chave"]:::ident
+    sa -->|lê os labs| roles["Papéis só de leitura: Compute, IAM, Service Usage,<br/>Monitoring, Logging, Cloud Run, Artifact Registry,<br/>Secret Manager (metadados)"]:::ident
+    sa -->|lê e trava o state| bk[("Bucket do state (Lab 03)<br/>objectUser só em labs/")]:::state
+    classDef rede fill:#A0C4FB,stroke:#6A8BBF,color:#14315E
+    classDef comp fill:#B3E65F,stroke:#84AC43,color:#2F440B
+    classDef ident fill:#B8ACFB,stroke:#7D6DD4,color:#231266
+    classDef state fill:#FFE86D,stroke:#CBB333,color:#574900
+    classDef mon fill:#FFB575,stroke:#CA7933,color:#542700
+    classDef fora fill:#DDDDD8,stroke:#A8A8A0,color:#434339
+```
+
+Cores: azul é rede, verde é computação e aplicação, roxo é identidade e segredos, amarelo é o state do Terraform, laranja é monitoramento e custo, cinza é o que fica fora do projeto.
+
 ## Como funciona a troca de token
 
 ```text

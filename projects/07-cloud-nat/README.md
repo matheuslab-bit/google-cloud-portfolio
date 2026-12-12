@@ -6,6 +6,27 @@
 
 A VM do [Lab 02](../02-secure-compute-engine/README.md) não tem IP público. O IAP me dá um caminho de **entrada** para administrá-la, mas não dá à VM um caminho de **saída**: sem rota para a internet, ela não consegue nem rodar `apt update`. Este lab cria esse caminho de saída com Cloud NAT, sem dar IP público à VM e sem abrir nenhuma porta de entrada.
 
+## Diagrama
+
+```mermaid
+flowchart LR
+    subgraph vpc["portfolio-vpc / lab02-iowa-subnet"]
+        vm["lab02-secure-vm<br/>10.20.0.2, sem IP público"]:::comp
+    end
+    subgraph rt["Cloud Router lab07-nat-router (sem BGP)"]
+        nat["Cloud NAT lab07-nat<br/>IP externo automático<br/>só a sub-rede do Lab 02, log só de erros"]:::rede
+    end
+    vm -->|só saída| nat -->|IP traduzido| net(("Internet")):::fora
+    classDef rede fill:#A0C4FB,stroke:#6A8BBF,color:#14315E
+    classDef comp fill:#B3E65F,stroke:#84AC43,color:#2F440B
+    classDef ident fill:#B8ACFB,stroke:#7D6DD4,color:#231266
+    classDef state fill:#FFE86D,stroke:#CBB333,color:#574900
+    classDef mon fill:#FFB575,stroke:#CA7933,color:#542700
+    classDef fora fill:#DDDDD8,stroke:#A8A8A0,color:#434339
+```
+
+Cores: azul é rede, verde é computação e aplicação, roxo é identidade e segredos, amarelo é o state do Terraform, laranja é monitoramento e custo, cinza é o que fica fora do projeto.
+
 ## Como funciona
 
 ```text
