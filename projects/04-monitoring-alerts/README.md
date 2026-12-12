@@ -6,6 +6,35 @@
 
 VM que ninguém monitora só recebe atenção quando o usuário reclama. Este lab cria os alertas que eu gostaria de ter desde o primeiro dia: a VM do Lab 02 com CPU alta ou parada, um alerta de segurança quando alguém muda permissões no IAM e um orçamento mensal que avisa antes de a fatura assustar.
 
+## Diagrama
+
+```mermaid
+flowchart LR
+    vm["VM lab02-secure-vm<br/>(Lab 02)"]:::comp
+    aud["Cloud Audit Logs<br/>(Admin Activity)"]:::ident
+    bill["Conta de faturamento"]:::fora
+    cpu["Métrica de CPU<br/>instance/cpu/utilization"]:::mon
+    up["Métrica de uptime<br/>instance/uptime"]:::mon
+    lm["Métrica de log<br/>portfolio/iam_policy_changes"]:::mon
+    a1["Alerta: CPU acima de 80%<br/>por 5 minutos"]:::mon
+    a2["Alerta: VM sem dados<br/>por 5 minutos"]:::mon
+    a3["Alerta de segurança:<br/>política IAM alterada"]:::mon
+    bud["Orçamento mensal (padrão R$ 20)<br/>avisos em 50%, 90%, 100% e previsão"]:::mon
+    mail["Canal de e-mail<br/>Portfolio alerts"]:::mon
+    vm --> cpu --> a1 --> mail
+    vm --> up --> a2 --> mail
+    aud -->|SetIamPolicy| lm --> a3 --> mail
+    bill --> bud --> mail
+    classDef rede fill:#A0C4FB,stroke:#6A8BBF,color:#14315E
+    classDef comp fill:#B3E65F,stroke:#84AC43,color:#2F440B
+    classDef ident fill:#B8ACFB,stroke:#7D6DD4,color:#231266
+    classDef state fill:#FFE86D,stroke:#CBB333,color:#574900
+    classDef mon fill:#FFB575,stroke:#CA7933,color:#542700
+    classDef fora fill:#DDDDD8,stroke:#A8A8A0,color:#434339
+```
+
+Cores: azul é rede, verde é computação e aplicação, roxo é identidade e segredos, amarelo é o state do Terraform, laranja é monitoramento e custo, cinza é o que fica fora do projeto.
+
 ## O que é criado
 
 | Recurso | O que faz |

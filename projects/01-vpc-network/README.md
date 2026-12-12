@@ -6,6 +6,27 @@
 
 A rede base dos outros labs: uma VPC em modo personalizado com uma sub-rede regional. O state fica no bucket do [Lab 03](../03-terraform-backend/README.md).
 
+## Diagrama
+
+```mermaid
+flowchart LR
+    tf["Terraform do Lab 01"]:::fora
+    subgraph vpc["VPC portfolio-vpc · modo custom, roteamento regional"]
+        sub["Sub-rede portfolio-subnet<br/>10.10.0.0/24<br/>southamerica-east1 (São Paulo)"]:::rede
+    end
+    st["State no bucket do Lab 03<br/>labs/01-vpc-network"]:::state
+    tf -->|cria| vpc
+    tf -->|guarda o state| st
+    classDef rede fill:#A0C4FB,stroke:#6A8BBF,color:#14315E
+    classDef comp fill:#B3E65F,stroke:#84AC43,color:#2F440B
+    classDef ident fill:#B8ACFB,stroke:#7D6DD4,color:#231266
+    classDef state fill:#FFE86D,stroke:#CBB333,color:#574900
+    classDef mon fill:#FFB575,stroke:#CA7933,color:#542700
+    classDef fora fill:#DDDDD8,stroke:#A8A8A0,color:#434339
+```
+
+Cores: azul é rede, verde é computação e aplicação, roxo é identidade e segredos, amarelo é o state do Terraform, laranja é monitoramento e custo, cinza é o que fica fora do projeto.
+
 ## O que é criado
 
 - **VPC `portfolio-vpc`** com `auto_create_subnetworks = false` e `routing_mode = "REGIONAL"`.

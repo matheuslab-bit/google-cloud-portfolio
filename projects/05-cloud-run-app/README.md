@@ -6,6 +6,32 @@
 
 Os labs 01 a 03 são de infraestrutura. Este roda uma aplicação: uma API de status pequena em Node.js, empacotada em contêiner, guardada no Artifact Registry e servida pelo Cloud Run. Ela também lê um segredo do Secret Manager do jeito certo.
 
+## Diagrama
+
+```mermaid
+flowchart LR
+    dev["Eu<br/>docker build e push"]:::fora
+    me["Eu<br/>chamada com token de identidade"]:::fora
+    ar["Artifact Registry apps<br/>us-central1<br/>guarda as 5 versões recentes<br/>sem tag: apagada em 7 dias"]:::comp
+    cr["Cloud Run status-api<br/>0 a 2 instâncias<br/>1 vCPU, 256 MiB, /healthz<br/>acesso público desligado"]:::comp
+    sa["Conta de serviço<br/>lab05-status-api"]:::ident
+    sec["Secret Manager<br/>lab05-app-greeting<br/>valor colocado com gcloud,<br/>fora do state"]:::ident
+    dev -->|imagem| ar
+    ar -->|baixa a imagem| cr
+    me -->|HTTPS com token| cr
+    sa -->|roda como| cr
+    sa -->|secretAccessor| sec
+    sec -->|APP_GREETING| cr
+    classDef rede fill:#A0C4FB,stroke:#6A8BBF,color:#14315E
+    classDef comp fill:#B3E65F,stroke:#84AC43,color:#2F440B
+    classDef ident fill:#B8ACFB,stroke:#7D6DD4,color:#231266
+    classDef state fill:#FFE86D,stroke:#CBB333,color:#574900
+    classDef mon fill:#FFB575,stroke:#CA7933,color:#542700
+    classDef fora fill:#DDDDD8,stroke:#A8A8A0,color:#434339
+```
+
+Cores: azul é rede, verde é computação e aplicação, roxo é identidade e segredos, amarelo é o state do Terraform, laranja é monitoramento e custo, cinza é o que fica fora do projeto.
+
 ## Como as peças se encaixam
 
 ```text

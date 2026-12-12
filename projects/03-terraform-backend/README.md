@@ -6,6 +6,30 @@
 
 Um bucket do Cloud Storage dedicado e bem protegido para guardar o state do Terraform dos outros labs. Em 20/11/2026 criei o bucket e migrei para ele o state dos labs 01 e 02 com `terraform init -migrate-state`.
 
+## Diagrama
+
+```mermaid
+flowchart LR
+    tf["Terraform dos labs 01, 02, 04, 05, 06 e 07<br/>(backend gcs)"]:::fora
+    ci["CI no GitHub (Lab 06)<br/>terraform plan"]:::fora
+    self["Terraform do Lab 03<br/>state local"]:::fora
+    subgraph bk["Bucket gcp-portfolio-tfstate-usc1-7f4e9a2c · us-central1"]
+        pref["labs/01-vpc-network<br/>labs/02-secure-compute-engine<br/>labs/04-monitoring-alerts<br/>labs/05-cloud-run-app<br/>labs/06-workload-identity-federation<br/>labs/07-cloud-nat"]:::state
+        prot["Versionamento; versões antigas apagadas após 90 dias<br/>Soft delete de 7 dias; acesso público bloqueado<br/>Trava .tflock; prevent_destroy"]:::state
+    end
+    tf -->|state e trava| bk
+    ci -->|lê e trava só labs/| bk
+    self -->|cria o bucket| bk
+    classDef rede fill:#A0C4FB,stroke:#6A8BBF,color:#14315E
+    classDef comp fill:#B3E65F,stroke:#84AC43,color:#2F440B
+    classDef ident fill:#B8ACFB,stroke:#7D6DD4,color:#231266
+    classDef state fill:#FFE86D,stroke:#CBB333,color:#574900
+    classDef mon fill:#FFB575,stroke:#CA7933,color:#542700
+    classDef fora fill:#DDDDD8,stroke:#A8A8A0,color:#434339
+```
+
+Cores: azul é rede, verde é computação e aplicação, roxo é identidade e segredos, amarelo é o state do Terraform, laranja é monitoramento e custo, cinza é o que fica fora do projeto.
+
 ## Por quê
 
 Antes deste lab, cada lab guardava o `.tfstate` no meu disco. Se o disco desse problema, ou se duas execuções rodassem ao mesmo tempo, o state podia se perder ou corromper. Com um bucket compartilhado, ganho lock, versões antigas que consigo recuperar e uma regra de ciclo de vida que mantém o custo sob controle.
