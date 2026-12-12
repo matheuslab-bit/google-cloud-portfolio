@@ -10,13 +10,17 @@ Sem acesso à nuvem, o CI só consegue conferir a sintaxe. O atalho comum é cri
 
 ```mermaid
 flowchart LR
-    gh(["GitHub Actions<br/>pull request neste repositório"]):::fora -->|token OIDC| prov
+    gh["GitHub Actions<br/>pull request neste repositório"]:::fora
     subgraph pool["Pool github-actions"]
-        prov["Provedor OIDC github-oidc<br/>aceita só PRs deste repositório (ID fixo)"]:::ident
+        prov["Provedor OIDC github-oidc<br/>aceita só PRs deste repositório<br/>(ID fixo)"]:::ident
     end
-    prov -->|assume a conta| sa["Conta de serviço github-terraform-plan<br/>sem chave"]:::ident
-    sa -->|lê os labs| roles["Papéis só de leitura: Compute, IAM, Service Usage,<br/>Monitoring, Logging, Cloud Run, Artifact Registry,<br/>Secret Manager (metadados)"]:::ident
-    sa -->|lê e trava o state| bk[("Bucket do state (Lab 03)<br/>objectUser só em labs/")]:::state
+    sa["Conta de serviço<br/>github-terraform-plan<br/>sem chave"]:::ident
+    roles["Papéis só de leitura: Compute, IAM,<br/>Service Usage, Monitoring, Logging,<br/>Cloud Run, Artifact Registry,<br/>Secret Manager (metadados)"]:::ident
+    bk["Bucket do state (Lab 03)<br/>objectUser só em labs/"]:::state
+    gh -->|token OIDC| prov
+    prov -->|assume a conta| sa
+    sa -->|lê os labs| roles
+    sa -->|lê e trava o state| bk
     classDef rede fill:#A0C4FB,stroke:#6A8BBF,color:#14315E
     classDef comp fill:#B3E65F,stroke:#84AC43,color:#2F440B
     classDef ident fill:#B8ACFB,stroke:#7D6DD4,color:#231266

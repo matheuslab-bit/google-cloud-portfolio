@@ -10,11 +10,17 @@ Os labs 01 a 03 são de infraestrutura. Este roda uma aplicação: uma API de st
 
 ```mermaid
 flowchart LR
-    dev(["Eu: docker build e push"]):::fora -->|imagem| ar["Artifact Registry apps · us-central1<br/>mantém as 5 versões mais recentes<br/>sem tag é apagada em 7 dias"]:::comp
-    ar -->|baixa a imagem| cr["Cloud Run status-api<br/>0 a 2 instâncias, 1 vCPU, 256 MiB, /healthz<br/>acesso público desligado"]:::comp
-    me(["Eu: chamada com token de identidade"]):::fora -->|HTTPS com token| cr
-    cr -->|roda como| sa["Conta de serviço lab05-status-api"]:::ident
-    sa -->|secretAccessor| sec["Secret Manager lab05-app-greeting<br/>valor colocado com gcloud, fora do state"]:::ident
+    dev["Eu<br/>docker build e push"]:::fora
+    me["Eu<br/>chamada com token de identidade"]:::fora
+    ar["Artifact Registry apps<br/>us-central1<br/>guarda as 5 versões recentes<br/>sem tag: apagada em 7 dias"]:::comp
+    cr["Cloud Run status-api<br/>0 a 2 instâncias<br/>1 vCPU, 256 MiB, /healthz<br/>acesso público desligado"]:::comp
+    sa["Conta de serviço<br/>lab05-status-api"]:::ident
+    sec["Secret Manager<br/>lab05-app-greeting<br/>valor colocado com gcloud,<br/>fora do state"]:::ident
+    dev -->|imagem| ar
+    ar -->|baixa a imagem| cr
+    me -->|HTTPS com token| cr
+    sa -->|roda como| cr
+    sa -->|secretAccessor| sec
     sec -->|APP_GREETING| cr
     classDef rede fill:#A0C4FB,stroke:#6A8BBF,color:#14315E
     classDef comp fill:#B3E65F,stroke:#84AC43,color:#2F440B

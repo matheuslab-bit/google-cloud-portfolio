@@ -11,12 +11,14 @@ A VM do [Lab 02](../02-secure-compute-engine/README.md) não tem IP público. O 
 ```mermaid
 flowchart LR
     subgraph vpc["portfolio-vpc / lab02-iowa-subnet"]
-        vm["lab02-secure-vm<br/>10.20.0.2, sem IP público"]:::comp
+        vm["VM lab02-secure-vm<br/>10.20.0.2, sem IP público"]:::comp
     end
     subgraph rt["Cloud Router lab07-nat-router (sem BGP)"]
         nat["Cloud NAT lab07-nat<br/>IP externo automático<br/>só a sub-rede do Lab 02, log só de erros"]:::rede
     end
-    vm -->|só saída| nat -->|IP traduzido| net(("Internet")):::fora
+    net["Internet<br/>(apt update)"]:::fora
+    vm -->|só saída| nat
+    nat -->|IP traduzido| net
     classDef rede fill:#A0C4FB,stroke:#6A8BBF,color:#14315E
     classDef comp fill:#B3E65F,stroke:#84AC43,color:#2F440B
     classDef ident fill:#B8ACFB,stroke:#7D6DD4,color:#231266

@@ -12,16 +12,18 @@ Uma VM Debian 12 `e2-micro` sem IP público. A única forma de entrar é por SSH
 
 ```mermaid
 flowchart LR
-    eu(["Eu<br/>gcloud compute ssh --tunnel-through-iap"]):::fora -->|SSH| iap["IAP<br/>35.235.240.0/20"]:::ident
+    eu["Eu<br/>gcloud compute ssh<br/>--tunnel-through-iap"]:::fora
+    iap["IAP<br/>35.235.240.0/20"]:::ident
     subgraph vpc["portfolio-vpc / lab02-iowa-subnet · 10.20.0.0/24 · us-central1"]
-        allow["Firewall: permite tcp/22<br/>só de 35.235.240.0/20 (prioridade 900)"]:::rede
-        deny["Firewall: bloqueia tcp/22<br/>de qualquer outra origem (prioridade 901)"]:::rede
-        vm["lab02-secure-vm · e2-micro · Debian 12<br/>sem IP público, Shielded VM, OS Login"]:::comp
+        allow["Firewall: permite tcp/22<br/>só de 35.235.240.0/20<br/>prioridade 900"]:::rede
+        deny["Firewall: bloqueia tcp/22<br/>de qualquer outra origem<br/>prioridade 901"]:::rede
         sa["Conta de serviço lab02-secure-vm<br/>sem papéis no projeto"]:::ident
+        vm["VM lab02-secure-vm<br/>e2-micro, Debian 12<br/>sem IP público<br/>Shielded VM, OS Login"]:::comp
     end
-    iap -->|túnel tcp/22| vm
-    allow -.->|libera| vm
-    deny -.->|barra| vm
+    eu -->|SSH| iap
+    iap -->|túnel tcp/22| allow
+    allow -->|libera| vm
+    deny -->|barra| vm
     sa -->|identidade da VM| vm
     classDef rede fill:#A0C4FB,stroke:#6A8BBF,color:#14315E
     classDef comp fill:#B3E65F,stroke:#84AC43,color:#2F440B

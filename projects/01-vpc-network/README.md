@@ -10,11 +10,13 @@ A rede base dos outros labs: uma VPC em modo personalizado com uma sub-rede regi
 
 ```mermaid
 flowchart LR
-    tf["Terraform do Lab 01"]:::fora -->|cria| sub
+    tf["Terraform do Lab 01"]:::fora
     subgraph vpc["VPC portfolio-vpc · modo custom, roteamento regional"]
-        sub["portfolio-subnet<br/>10.10.0.0/24<br/>southamerica-east1 (São Paulo)"]:::rede
+        sub["Sub-rede portfolio-subnet<br/>10.10.0.0/24<br/>southamerica-east1 (São Paulo)"]:::rede
     end
-    tf -->|guarda o state| st[("Bucket do Lab 03<br/>labs/01-vpc-network")]:::state
+    st["State no bucket do Lab 03<br/>labs/01-vpc-network"]:::state
+    tf -->|cria| vpc
+    tf -->|guarda o state| st
     classDef rede fill:#A0C4FB,stroke:#6A8BBF,color:#14315E
     classDef comp fill:#B3E65F,stroke:#84AC43,color:#2F440B
     classDef ident fill:#B8ACFB,stroke:#7D6DD4,color:#231266

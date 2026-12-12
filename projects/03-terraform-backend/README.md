@@ -17,8 +17,8 @@ flowchart LR
         pref["labs/01-vpc-network<br/>labs/02-secure-compute-engine<br/>labs/04-monitoring-alerts<br/>labs/05-cloud-run-app<br/>labs/06-workload-identity-federation<br/>labs/07-cloud-nat"]:::state
         prot["Versionamento; versões antigas apagadas após 90 dias<br/>Soft delete de 7 dias; acesso público bloqueado<br/>Trava .tflock; prevent_destroy"]:::state
     end
-    tf -->|state e trava| pref
-    ci -->|lê e trava só labs/| pref
+    tf -->|state e trava| bk
+    ci -->|lê e trava só labs/| bk
     self -->|cria o bucket| bk
     classDef rede fill:#A0C4FB,stroke:#6A8BBF,color:#14315E
     classDef comp fill:#B3E65F,stroke:#84AC43,color:#2F440B

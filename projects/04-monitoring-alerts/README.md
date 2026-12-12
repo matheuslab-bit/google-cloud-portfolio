@@ -10,17 +10,17 @@ VM que ninguém monitora só recebe atenção quando o usuário reclama. Este la
 
 ```mermaid
 flowchart LR
-    vm["lab02-secure-vm (Lab 02)"]:::comp
+    vm["VM lab02-secure-vm<br/>(Lab 02)"]:::comp
     aud["Cloud Audit Logs<br/>(Admin Activity)"]:::ident
     bill["Conta de faturamento"]:::fora
     cpu["Métrica de CPU<br/>instance/cpu/utilization"]:::mon
     up["Métrica de uptime<br/>instance/uptime"]:::mon
     lm["Métrica de log<br/>portfolio/iam_policy_changes"]:::mon
-    a1["Alerta: CPU acima de 80% por 5 min"]:::mon
-    a2["Alerta: VM sem dados por 5 min"]:::mon
-    a3["Alerta: política IAM alterada"]:::mon
+    a1["Alerta: CPU acima de 80%<br/>por 5 minutos"]:::mon
+    a2["Alerta: VM sem dados<br/>por 5 minutos"]:::mon
+    a3["Alerta de segurança:<br/>política IAM alterada"]:::mon
     bud["Orçamento mensal (padrão R$ 20)<br/>avisos em 50%, 90%, 100% e previsão"]:::mon
-    mail(["Canal de e-mail<br/>Portfolio alerts"]):::mon
+    mail["Canal de e-mail<br/>Portfolio alerts"]:::mon
     vm --> cpu --> a1 --> mail
     vm --> up --> a2 --> mail
     aud -->|SetIamPolicy| lm --> a3 --> mail
